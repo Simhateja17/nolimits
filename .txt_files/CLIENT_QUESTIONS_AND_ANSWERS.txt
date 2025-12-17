@@ -1,0 +1,487 @@
+FFN INTEGRATION - CLIENT QUESTIONS & ANSWERS
+============================================
+
+Date: November 19, 2025
+Prepared by: Development Team
+
+This document addresses all questions regarding the N8N workflow integration 
+between Shopify/WooCommerce stores and the JTL FFN Merchant API.
+
+============================================
+QUESTION 1: PRODUCT SYNC AUTOMATION
+============================================
+
+Q: How are new products read from Shopify? In FFN Connect this currently 
+   has to be triggered manually. Once there is an update or new product, 
+   will it sync to our API automatically?
+
+A: Yes, absolutely! The current workflow is set up to automatically sync 
+   products, but let me explain how it works and what we can improve.
+
+   CURRENT SETUP:
+   - The product sync workflow runs automatically every 1 hour
+   - It fetches all products from Shopify and checks if they exist in FFN API
+   - New products are created, existing ones are updated
+   - This happens automatically without manual intervention
+
+   HOW IT WORKS:
+   1. Schedule trigger runs every hour (configurable)
+   2. Fetches products from Shopify
+   3. Transforms product data (variants, images, pricing)
+   4. Checks if product exists in FFN API
+   5. Creates new product or updates existing one
+   6. Logs success/failures
+
+   IMPROVEMENT OPTIONS:
+   For even faster sync, we can add webhook-based real-time sync:
+   - Set up Shopify webhooks for product create/update events
+   - Products sync immediately when changed (within seconds)
+   - This requires webhook configuration in Shopify admin
+
+   RECOMMENDATION:
+   The hourly sync should work fine for most use cases. If you need 
+   real-time updates, we can add webhook support - it's a quick addition.
+
+   STATUS: ✅ Automatic sync is working. Can add webhooks for real-time if needed.
+
+
+============================================
+QUESTION 2: MULTI-STORE SUPPORT (B2B STORE)
+============================================
+
+Q: Can we easily connect a second Shopify store (B2B)? Can we add a second 
+   store for the same client? They would share all the stocks. They have 
+   1 B2C store and 1 B2B store.
+
+A: Yes, this is totally doable! Actually, the architecture you described 
+   (one merchant API user per client, multiple stores sharing inventory) 
+   is exactly how we've designed it.
+
+   HOW IT WORKS:
+   - Each client has ONE FFN API credential (merchant API user)
+   - That client can have MULTIPLE stores (B2C, B2B, WooCommerce, etc.)
+   - All stores under one client share the same inventory pool
+   - Each store has its own Shopify/WooCommerce credentials
+
+   SETUP PROCESS:
+   1. Use the same FFN API credential for both stores
+   2. Create separate Shopify credentials (one for B2C, one for B2B)
+   3. Duplicate the workflows for the B2B store
+   4. Update workflows to use B2B store credentials
+   5. Both stores sync to the same FFN API inventory
+
+   EXAMPLE STRUCTURE:
+   Client A:
+     - FFN API: "Client A - FFN API" (one credential)
+     - Store 1: B2C Shopify → Uses Client A FFN API
+     - Store 2: B2B Shopify → Uses Client A FFN API
+     - Both stores share the same inventory in FFN API
+
+   INVENTORY SHARING:
+   - When B2C sells 10 units → FFN API stock decreases by 10
+   - B2B immediately sees updated stock (shared pool)
+   - When B2B sells 20 units → FFN API stock decreases by 20
+   - B2C sees the updated stock automatically
+
+   STATUS: ✅ Fully supported. Just need to duplicate workflows and configure 
+            separate store credentials.
+
+
+============================================
+QUESTION 3: INVENTORY SYNC BETWEEN STORES
+============================================
+
+Q: How are inventory levels synchronized between the B2C and B2B store?
+
+A: Great question! Since both stores share the same FFN API inventory, 
+   synchronization happens automatically. Here's how:
+
+   HOW IT WORKS:
+   1. FFN API is the "source of truth" for inventory
+   2. When inventory changes in FFN API, the sync workflow runs
+   3. It updates BOTH stores with the same inventory level
+   4. Both stores always show the same stock (shared pool)
+
+   SYNC WORKFLOW:
+   - Runs every 15 minutes (configurable)
+   - Fetches updated inventory from FFN API
+   - Filters by platform (shopify/woocommerce)
+   - Updates each store accordingly
+   - Both B2C and B2B get updated simultaneously
+
+   EXAMPLE SCENARIO:
+   FFN API Stock: 100 units
+   
+   B2C Store sells 10 → FFN API: 90
+   B2B Store sees: 90 (updated automatically)
+   
+   B2B Store sells 20 → FFN API: 70
+   B2C Store sees: 70 (updated automatically)
+
+   STORE-SPECIFIC FILTERING:
+   If you need different inventory per store (not shared), we can add 
+   store identifiers and filter logic. But based on your requirement, 
+   shared inventory is what you want.
+
+   STATUS: ✅ Automatic synchronization is working. Both stores share 
+            the same inventory pool from FFN API.
+
+
+============================================
+QUESTION 4: SAFETY STOCK CONFIGURATION
+============================================
+
+Q: Is it possible to set a safety stock for the B2C or B2B store to prevent 
+   stock discrepancies? This is possible in FFN Connect. Should be possible 
+   right? Can you add a function like safety stock yes/no and X amount if 
+   yes? Based on a product + global if needed.
+
+A: Yes, absolutely! Safety stock is a great feature and we can definitely 
+   add this. Here's how we'll implement it:
+
+   SAFETY STOCK OPTIONS:
+   1. Global Safety Stock (applies to all products)
+   2. Product-Specific Safety Stock (per SKU)
+   3. Store-Specific Safety Stock (B2C vs B2B can have different levels)
+
+   HOW IT WORKS:
+   When syncing inventory from FFN API to stores:
+   - Calculate: Available Stock = FFN Stock - Safety Stock
+   - If Available Stock < 0, show 0
+   - Store shows Available Stock (not actual FFN stock)
+
+   EXAMPLE:
+   Product: ABC123
+   FFN API Stock: 100 units
+   B2C Safety Stock: 10 units
+   B2B Safety Stock: 20 units
+   
+   B2C Store shows: 90 units (100 - 10)
+   B2B Store shows: 80 units (100 - 20)
+   FFN API still has: 100 units (safety stock is just a display buffer)
+
+   CONFIGURATION OPTIONS:
+   - Global setting: "Default safety stock: 10 units"
+   - Per product: "SKU ABC123, B2C safety stock: 15"
+   - Per store: "B2C store default: 10, B2B store default: 20"
+   - Override priority: Product-specific > Store-specific > Global
+
+   IMPLEMENTATION:
+   We'll add this to the inventory sync workflow with a configuration 
+   file/node. Later, clients can manage this through the admin dashboard 
+   we're building.
+
+   STATUS: ✅ Can be implemented. Will add safety stock calculation logic 
+            to inventory sync workflow.
+
+
+============================================
+QUESTION 5: ORDERS WITH OUT OF STOCK ITEMS
+============================================
+
+Q: Are orders transmitted to FFN even if items are out of stock? This is 
+   possible and we have to set up.
+
+A: Currently, yes - all orders are transmitted regardless of stock status. 
+   But we can make this configurable based on your preference.
+
+   CURRENT BEHAVIOR:
+   - Order sync workflows send ALL orders to FFN API
+   - No stock checking before sync
+   - FFN API handles stock validation and backorders
+
+   OPTIONS:
+   Option A: Always sync (current)
+   - Sync all orders, let FFN handle stock validation
+   - FFN can accept backorders or reject based on settings
+   
+   Option B: Check stock before syncing
+   - Verify inventory in FFN API before sending order
+   - Only sync if stock available
+   - Reject orders with out-of-stock items
+   
+   Option C: Configurable setting
+   - Add setting: "Sync orders even if out of stock: Yes/No"
+   - Client can choose behavior per store
+
+   RECOMMENDATION:
+   I'd recommend Option A (current behavior) because:
+   - FFN API can handle backorders properly
+   - You have more control in FFN system
+   - Prevents lost sales from premature rejection
+   
+   But if you prefer stock checking, we can add it easily.
+
+   STATUS: ✅ Currently syncs all orders. Can add stock validation if needed.
+
+
+============================================
+QUESTION 6: ORDER NOTES TRANSFER
+============================================
+
+Q: Is the Shopify order note transferred to FFN? Please add WooCommerce as well.
+
+A: Currently, order notes are NOT being transferred, but we can definitely 
+   add this! It's a simple addition to the order transformation code.
+
+   WHAT WE'LL ADD:
+   Shopify:
+   - Admin notes (internal notes)
+   - Customer notes (visible to customer)
+   - Both will be sent to FFN API
+
+   WooCommerce:
+   - Private notes (admin only)
+   - Customer notes (visible to customer)
+   - Both will be sent to FFN API
+
+   DATA STRUCTURE:
+   We'll add an "orderNotes" array to the order payload:
+   {
+     "orderNotes": [
+       {
+         "type": "admin",  // or "customer"
+         "note": "Order note text here",
+         "createdAt": "2025-11-19T10:00:00Z"
+       }
+     ]
+   }
+
+   WHERE IT'S ADDED:
+   - Shopify order sync workflow: Transform Order Data node
+   - WooCommerce order sync workflow: Transform Order Data node
+   - Both will include all notes from the order
+
+   USE CASES:
+   - Special instructions for fulfillment
+   - Customer requests
+   - Internal notes for processing
+   - Communication between systems
+
+   STATUS: ✅ Will be added to both Shopify and WooCommerce order sync workflows.
+
+
+============================================
+QUESTION 7: SHOPIFY TAGS TRANSFER
+============================================
+
+Q: Are Shopify tags transferred to FFN? My clients are using tags to 
+   communicate with my system like tag "b2b". In my system I'm running a 
+   workflow which will print a delivery slip once it has a "b2b" tag inside 
+   of the order. Please check tag function in Shopify.
+
+A: This is super important! Tags are not currently being transferred, but 
+   we'll add them immediately. This is critical for your workflow automation.
+
+   SHOPIFY TAGS:
+   - Order tags (like "b2b", "priority", "custom-tag")
+   - Product tags (already in product sync, but we'll verify)
+   - Both can be used for workflow logic
+
+   WHAT WE'LL ADD:
+   To order sync:
+   {
+     "tags": ["b2b", "priority", "custom-tag"],
+     "platform": "shopify"
+   }
+
+   YOUR USE CASE:
+   - Order comes in with "b2b" tag
+   - Tag is sent to FFN API
+   - Your FFN workflow sees "b2b" tag
+   - Automatically prints delivery slip
+   - Perfect! This will work seamlessly
+
+   WOOCOMMERCE:
+   WooCommerce doesn't use tags the same way. Instead, it uses:
+   - Order meta data (custom fields)
+   - We'll add order meta to the sync as well
+   - You can use meta keys like "b2b" = "yes"
+
+   IMPLEMENTATION:
+   We'll add tags to the order transformation in:
+   - Shopify order sync workflow
+   - WooCommerce order sync workflow (as meta data)
+
+   STATUS: ✅ Will be added immediately. Critical for your delivery slip workflow.
+
+
+============================================
+QUESTION 8: SHIPPING METHOD MAPPING
+============================================
+
+Q: How can you configure which Shopify shipping method corresponds to which 
+   FFN shipping method? For now we should do this in a config file, may 
+   later we can setup a dashboard or something for this if needed.
+
+A: Perfect! We'll set up a configuration mapping system. For now, a config 
+   file works great, and we're already building a dashboard where clients 
+   can manage this later.
+
+   CONFIGURATION OPTIONS:
+
+   Option A: N8N Static Data (Simple)
+   {
+     "shopify": {
+       "Standard Shipping": "ffn-standard",
+       "Express Shipping": "ffn-express",
+       "B2B Delivery": "ffn-b2b"
+     },
+     "woocommerce": {
+       "Flat Rate": "ffn-standard",
+       "Free Shipping": "ffn-free"
+     }
+   }
+
+   Option B: Code Node with Mapping
+   - Hardcoded mapping in transformation code
+   - Easy to update in workflow
+   - Quick to implement
+
+   Option C: Admin Dashboard (Future)
+   - Clients manage mappings through web interface
+   - No code changes needed
+   - We're building this in the Next.js dashboard
+
+   HOW IT WORKS:
+   1. Order comes in with shipping method: "Standard Shipping"
+   2. Look up mapping: "Standard Shipping" → "ffn-standard"
+   3. Send to FFN API with mapped method: "ffn-standard"
+   4. FFN processes with correct shipping method
+
+   IMPLEMENTATION:
+   - Add mapping configuration to order transformation
+   - Default fallback if mapping not found
+   - Later: Manage through admin dashboard
+
+   STATUS: ✅ Will add configuration file for now. Dashboard management 
+            coming soon.
+
+
+============================================
+QUESTION 9: TRACKING LINKS TRANSFER
+============================================
+
+Q: Are tracking links from FFN transferred to Shopify for shipped orders?
+
+A: Yes, this is already working! The workflow includes tracking URL transfer.
+
+   CURRENT IMPLEMENTATION:
+   - Tracking number: ✅ Added to Shopify fulfillment
+   - Tracking company/carrier: ✅ Added (e.g., "DHL")
+   - Tracking URL: ✅ Added (if provided by FFN API)
+
+   HOW IT WORKS:
+   1. FFN API provides tracking information:
+      {
+        "trackingNumber": "1234567890",
+        "carrier": "DHL",
+        "trackingUrl": "https://www.dhl.com/track?tracking=1234567890"
+      }
+
+   2. Workflow fetches orders with tracking from FFN API
+   3. Adds fulfillment to Shopify with all tracking details
+   4. Customer can see tracking in Shopify order page
+   5. Tracking URL is clickable for customers
+
+   WOOCOMMERCE:
+   - Tracking number: ✅ Added as order meta
+   - Tracking URL: ✅ Added as order meta
+   - Customer note: ✅ Added with tracking info
+
+   VERIFICATION:
+   We'll make sure the tracking URL is properly formatted and displayed 
+   correctly in both Shopify and WooCommerce.
+
+   STATUS: ✅ Already implemented. Will verify tracking URL formatting.
+
+
+============================================
+QUESTION 10: CUSTOMER SHIPPING CONFIRMATION EMAILS
+============================================
+
+Q: Do customers receive a shipping confirmation email? In FFN Connect this 
+   has to be activated, apparently Shopify does not do this automatically. 
+   We have to add this in the code otherwise it won't send out customer 
+   notification.
+
+A: Good catch! Let me check what's currently happening and what we need to add.
+
+   CURRENT STATUS:
+   Shopify:
+   - We set "notify_customer: true" in fulfillment API call
+   - This SHOULD trigger Shopify's automatic email
+   - But we'll verify this is working correctly
+
+   WooCommerce:
+   - We add customer notes with tracking info
+   - WooCommerce may send email depending on settings
+   - We should add explicit email trigger
+
+   WHAT WE NEED TO ADD:
+   Shopify:
+   - Verify "notify_customer" is working
+   - May need to trigger email explicitly via API
+   - Check Shopify email settings
+
+   WooCommerce:
+   - Add explicit email trigger when tracking is added
+   - Use WooCommerce email API
+   - Ensure customer receives notification
+
+   IMPLEMENTATION:
+   We'll add explicit email triggers to both workflows:
+   - Shopify: Verify/trigger fulfillment email
+   - WooCommerce: Trigger order status email with tracking
+
+   CONFIGURATION OPTION:
+   We can also add a setting: "Send customer email notifications: Yes/No"
+   So clients can control this behavior.
+
+   STATUS: ✅ Will verify and enhance email notifications for both platforms.
+
+
+============================================
+SUMMARY OF UPDATES NEEDED
+============================================
+
+Here's what we'll update/add to the workflows:
+
+1. ✅ Product Sync: Already automatic (hourly). Can add webhooks for real-time.
+
+2. ✅ Multi-Store Support: Fully supported. Just duplicate workflows and 
+   configure separate credentials.
+
+3. ✅ Inventory Sync: Already working. Both stores share same inventory pool.
+
+4. ✅ Safety Stock: Will add calculation logic to inventory sync workflow.
+
+5. ✅ Order Stock Validation: Currently syncs all orders. Can add stock check 
+   if needed (configurable).
+
+6. ✅ Order Notes: Will add to both Shopify and WooCommerce order sync.
+
+7. ✅ Order Tags: Will add immediately (critical for your delivery slip workflow).
+
+8. ✅ Shipping Mapping: Will add configuration file. Dashboard coming soon.
+
+9. ✅ Tracking Links: Already working. Will verify formatting.
+
+10. ✅ Customer Emails: Will verify and enhance email notifications.
+
+============================================
+NEXT STEPS
+============================================
+
+1. Update order sync workflows with notes and tags
+2. Add safety stock calculation to inventory sync
+3. Add shipping method mapping configuration
+4. Enhance customer email notifications
+5. Create admin dashboard for client management
+
+All updates will be completed and tested before deployment.
+
+============================================
+END OF DOCUMENT
+============================================
+

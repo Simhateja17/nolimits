@@ -1,0 +1,156 @@
+QUICK TESTING CHECKLIST
+========================
+
+Use this for quick reference during testing. See TESTING_GUIDE.md for detailed steps.
+
+┌─────────────────────────────────────────────────────────┐
+│ PHASE 1: BASIC FUNCTIONALITY                            │
+└─────────────────────────────────────────────────────────┘
+
+□ TEST 1: Shopify Orders → FFN API
+  1. Create test order in Shopify
+  2. Execute workflow: 01-shopify-orders-to-api.json
+  3. Verify order appears in FFN API
+  4. Check all data is correct
+
+□ TEST 2: WooCommerce Orders → FFN API
+  1. Create test order in WooCommerce
+  2. Execute workflow: 03-woocommerce-orders-to-api.json
+  3. Verify order appears in FFN API
+
+□ TEST 3: FFN API → Shopify Tracking Update
+  1. Add tracking in FFN API
+  2. Execute workflow: 02-api-to-shopify-order-updates.json
+  3. Verify tracking appears in Shopify order
+
+□ TEST 4: FFN API → WooCommerce Tracking Update
+  1. Add tracking in FFN API
+  2. Execute workflow: 04-api-to-woocommerce-order-updates.json
+  3. Verify tracking appears in WooCommerce order
+
+┌─────────────────────────────────────────────────────────┐
+│ PHASE 2: PRODUCTS & INVENTORY                           │
+└─────────────────────────────────────────────────────────┘
+
+□ TEST 5: Shopify Products → FFN API
+  1. Create test product in Shopify
+  2. Execute workflow: 05-shopify-products-sync.json
+  3. Verify product in FFN API
+
+□ TEST 6: WooCommerce Products → FFN API
+  1. Create test product in WooCommerce
+  2. Execute workflow: 06-woocommerce-products-sync.json
+  3. Verify product in FFN API
+
+□ TEST 7: Inventory Sync FFN → Stores
+  1. Update stock in FFN API
+  2. Execute workflow: 07-inventory-sync-api-to-stores.json
+  3. Verify stock updated in both stores
+
+┌─────────────────────────────────────────────────────────┐
+│ PHASE 3: ADVANCED FEATURES                              │
+└─────────────────────────────────────────────────────────┘
+
+□ TEST 8: Order Notes Transfer
+  - Add notes to order
+  - Sync order
+  - Verify notes in FFN API
+
+□ TEST 9: Order Tags Transfer
+  - Add "b2b" tag to order
+  - Sync order
+  - Verify tag in FFN API
+  - Test delivery slip workflow
+
+□ TEST 10: Shipping Method Mapping
+  - Create order with shipping method
+  - Verify mapping in FFN API
+
+□ TEST 11: Safety Stock
+  - Set safety stock rules
+  - Update inventory
+  - Verify calculation
+
+□ TEST 12: Multi-Store Inventory Sharing
+  - Create order in B2C → Check stock decreases
+  - Create order in B2B → Check stock decreases
+  - Verify both stores see same stock
+
+┌─────────────────────────────────────────────────────────┐
+│ PHASE 4: END-TO-END                                     │
+└─────────────────────────────────────────────────────────┘
+
+□ TEST 13: Complete Order Lifecycle
+  1. Create order → Syncs to FFN ✅
+  2. Process in FFN → Add tracking ✅
+  3. Tracking updates store ✅
+  4. Order completes → Store closes order ✅
+  5. Customer receives notifications ✅
+
+┌─────────────────────────────────────────────────────────┐
+│ QUICK VERIFICATION                                      │
+└─────────────────────────────────────────────────────────┘
+
+For each test, verify:
+  □ Workflow executes without errors
+  □ All nodes are green ✅
+  □ Data appears in target system
+  □ Data is complete and accurate
+  □ No errors in execution logs
+
+┌─────────────────────────────────────────────────────────┐
+│ COMMON ISSUES QUICK FIX                                  │
+└─────────────────────────────────────────────────────────┘
+
+Orders not syncing?
+  → Check credentials
+  → Check workflow is activated
+  → Check order status (might be filtered)
+
+Inventory not updating?
+  → Check store permissions
+  → Check product ID mapping
+  → Check Shopify location ID
+
+Tracking not updating?
+  → Check FFN API has tracking data
+  → Check order ID matches
+  → Check fulfillment permissions
+
+┌─────────────────────────────────────────────────────────┐
+│ TEST DATA EXAMPLES                                      │
+└─────────────────────────────────────────────────────────┘
+
+Test Order:
+  - Email: test@example.com
+  - Products: Test Product ($29.99)
+  - Total: $29.99
+  - Shipping: Standard Shipping
+  - Tags: ["b2b", "test"]
+
+Test Product:
+  - SKU: TEST-PROD-001
+  - Price: $29.99
+  - Stock: 50 units
+
+Test Tracking:
+  - Number: TEST123456789
+  - Carrier: DHL
+  - URL: https://www.dhl.com/track?tracking=TEST123456789
+
+┌─────────────────────────────────────────────────────────┐
+│ READY FOR PRODUCTION?                                    │
+└─────────────────────────────────────────────────────────┘
+
+□ All basic tests passed
+□ All advanced features tested
+□ End-to-end flow works
+□ Error handling verified
+□ No critical issues found
+
+Status: □ Ready  □ Issues Found
+
+========================
+END OF CHECKLIST
+========================
+

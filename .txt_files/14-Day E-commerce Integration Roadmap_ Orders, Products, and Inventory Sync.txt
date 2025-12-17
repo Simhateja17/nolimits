@@ -1,0 +1,228 @@
+﻿WEEK 1 - Complete Orders Workflow
+Day 1 - Requirements & Mapping
+Task
+	Detail
+	Review Documentation
+	Review API documentation for orders endpoints and data models.
+	Map Fields (Shopify)
+	Map Shopify order fields to the required API order fields.
+	Map Fields (WooCommerce)
+	Map WooCommerce order fields to the required API order fields.
+	Define Logic
+	Identify the necessary logic for tracking updates and order completion synchronization.
+	Setup Environment
+	Set up the N8N environment, configure credentials, and test store access for both Shopify and WooCommerce.
+	Day 2 - Build Order Retrieval to API Sync
+Task
+	Detail
+	Create Triggers
+	Create N8N triggers for new orders in Shopify and WooCommerce (using polling or webhooks).
+	Fetch Orders
+	Configure nodes to fetch new orders from the storefronts.
+	Transform Data
+	Transform and normalize order data into the structure required by the API.
+	Send to API
+	Configure the HTTP Request node to send the normalized orders to the API.
+	Test Sync
+	Test the workflow with sample new orders to ensure successful sync.
+	Day 3 - Build Tracking + Order Status Update Flow
+Task
+	Detail
+	Fetch Updates
+	Configure nodes to fetch order updates and tracking information from the API.
+	Update Tracking (Shopify)
+	Update the tracking number and carrier details in the corresponding Shopify orders.
+	Update Tracking (WooCommerce)
+	Update the tracking number and carrier details in the corresponding WooCommerce orders.
+	Mark as Complete
+	Configure the logic to mark orders as fulfilled or completed in both Shopify and WooCommerce upon status updates from the API.
+	Two-Way Sync Check
+	Ensure the complete order status change (new order to fulfilled) works bi-directionally.
+	Day 4 - Order Closing Logic + Error Handling
+Task
+	Detail
+	Auto-Close Shopify
+	Implement logic to automatically close Shopify orders when the API marks them as complete.
+	Auto-Complete WooCommerce
+	Implement logic to automatically complete WooCommerce orders.
+	Add Error Handling
+	Add retries, IF checks, and robust error branches to the workflows.
+	Logging & Alerting
+	Implement logging for successful and failed transactions and set up alerting (e.g., via Slack or email) for critical errors.
+	Handle API Failures
+	Implement strategies to handle rate limits and general API failures gracefully.
+	Day 5 - Testing + Documentation (Orders Only)
+Task
+	Detail
+	Test Lifecycle 1
+	Test the full end-to-end order lifecycle: New order in store → API → tracking update → store update.
+	Test Lifecycle 2
+	Test handling of cancelled orders.
+	Test Lifecycle 3
+	Test handling of completed orders.
+	Fix Issues
+	Fix any identified failures or data mapping issues.
+	Document Workflow
+	Document N8N nodes, credentials, triggers, and error handling procedures for the Orders workflow.
+	Week 1 Outcome
+A fully working and documented order synchronization workflow for Shopify and WooCommerce with the central API.
+WEEK 2 - Products & Inventory Workflows
+Day 6 - Product Mapping + Architecture
+Task
+	Detail
+	Map Fields (Shopify)
+	Map product fields (including variants) for Shopify to the API structure.
+	Map Fields (WooCommerce)
+	Map product fields (including variants) for WooCommerce to the API structure.
+	Review Endpoints
+	Review API endpoints specifically for product creation, update, and variant management.
+	Define Workflow Structure
+	Define the overall N8N workflow structure for achieving two-way synchronization of product data.
+	Day 7 - Build Product Sync (Stores → API)
+Task
+	Detail
+	Fetch Products
+	Configure triggers/nodes to fetch initial and updated product data from both Shopify and WooCommerce.
+	Normalize Data
+	Normalize variant data, pricing, SKUs, and inventory fields to a consistent format.
+	Send to API
+	Configure the workflow to send the normalized product data to the API.
+	Logging & Catch
+	Add detailed logging and error catch nodes to monitor the product sync process.
+	Test Sync
+	Test the product creation and update sync with 5 to 10 sample products, focusing on variants.
+	Day 8 - Build Product Update (API → Stores)
+Task
+	Detail
+	Fetch Updates
+	Configure nodes to fetch updated product data from the API.
+	Update Shopify
+	Push product updates (title, price, status, description) to Shopify.
+	Update WooCommerce
+	Push product updates to WooCommerce.
+	Variant Consistency
+	Implement checks to ensure consistent mapping and updating of product variants.
+	Day 9 - Build Inventory Sync (API → Stores)
+Task
+	Detail
+	Fetch Stock
+	Configure the workflow to fetch current inventory/stock levels from the API.
+	Update Shopify Inventory
+	Push the updated inventory quantities to Shopify's inventory system.
+	Update WooCommerce Inventory
+	Push the updated inventory quantities to WooCommerce.
+	Retry Logic
+	Add specific retry and fallback logic for critical inventory updates.
+	Day 10 - (Optional) Reverse Inventory Sync
+Task
+	Detail
+	Sync Shopify --> API
+	Configure the workflow to sync inventory changes made in Shopify back to the API.
+	Sync WooCommerce --> API
+	Configure the workflow to sync stock changes made in WooCommerce back to the API.
+	Handle Delta Updates
+	Implement logic to handle delta updates or version checks to prevent overwriting correct data.
+	Day 11 - Workflow Hardening
+Task
+	Detail
+	Global Error Workflow
+	Implement a centralized or global error workflow for handling unhandled exceptions across all syncs.
+	Detailed Logs
+	Enhance logging to include detailed records of success and error payloads.
+	Internal Documentation
+	Add comprehensive comments and documentation within the N8N workflows themselves.
+	Optimization
+	Optimize API call frequency, concurrency settings, and batch processing for performance.
+	Day 12 - Testing (Products + Inventory)
+Task
+	Detail
+	Product Creation Test
+	Create/update new products in stores and verify successful synchronization to the API.
+	Stock Update Test
+	Update stock levels in the API and ensure the corresponding inventory quantities in both stores match.
+	Variant Test
+	Conduct thorough testing of products with multiple variants and complex option structures.
+	Final Mismatches
+	Identify and fix all remaining data mismatches and synchronization issues.
+	Day 13 - Documentation
+Task
+	Detail
+	Workflow Diagrams
+	Create visual diagrams of the completed N8N workflows.
+	Document Details
+	Document triggers, access credentials, and all error-checking implementations.
+	API Mapping Tables
+	Provide clear tables detailing the final API mapping for both products and inventory.
+	Maintenance Guide
+	Document steps and procedures for maintaining and updating the workflows in the future.
+	Day 14 - Final Review & Delivery
+Task
+	Detail
+	End-to-End Run
+	Run all finalized workflows (Orders, Products, Inventory) end-to-end under realistic load conditions.
+	Export Workflows
+	Export the final, working N8N workflows. File
+	Clean Test Data
+	Clean up any test data, products, or orders created during the development process.
+	Final QA & Approval
+	Conduct final quality assurance checks and seek project approval from Person.
+
+
+
+
+
+	In a similar way, now create orders page, 
+
+
+with a Status
+
+width: 50;
+height: 16;
+angle: 0 deg;
+opacity: 1;
+top: 327px;
+left: 983px;
+
+
+font-family: Inter;
+font-weight: 500;
+font-size: 12px;
+leading-trim: NONE;
+line-height: 16px;
+letter-spacing: 5%;
+text-transform: uppercase;
+
+
+background: #6B7280;
+
+
+width: 27;
+height: 27;
+angle: 0 deg;
+opacity: 1;
+top: 368px;
+left: 985px;
+
+Use this as poitive status 
+
+C:\Users\mg875\Desktop\no_limits\frontend\public\sent+read.png
+
+
+For error this
+
+C:\Users\mg875\Desktop\no_limits\frontend\public\error.png
+
+
+And for mild error use this 
+
+
+C:\Users\mg875\Desktop\no_limits\frontend\public\mild_error.png
+
+This page should eb available to the client, employee and admin
+
+And as you know these dimensions are  for a 1358x1565 screen size section, I want you to  make the design to be compatible to different kind of desktop screen sizes, so make sure that you make all the dimensions proportionate for different kind of desktop screen sizes 
+
+
+
+
+And orders page layout is exactly same as the products page, so thta should help, please take a look at the exisitng products page
